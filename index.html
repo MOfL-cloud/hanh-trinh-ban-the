@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hành Trình Bản Thể</title>
+    
+    <!-- Font Montserrat hỗ trợ tiếng Việt 100% không lỗi -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --gold: #d4af37;
+            --dark-bg: #0a0a0e;
+            --glass: rgba(255, 255, 255, 0.07);
+            --border: rgba(212, 175, 55, 0.3);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--dark-bg);
+            color: #ffffff;
+            font-family: 'Montserrat', sans-serif;
+            height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        /* Nền không gian sâu */
+        .universe-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, #16162d 0%, #050505 100%);
+            z-index: -1;
+        }
+
+        .container { width: 90%; max-width: 420px; }
+
+        .screen {
+            display: none;
+            background: var(--glass);
+            padding: 35px 25px;
+            border-radius: 30px;
+            border: 1px solid var(--border);
+            backdrop-filter: blur(25px);
+            text-align: center;
+            animation: moveIn 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .active { display: block; }
+
+        @keyframes moveIn {
+            from { opacity: 0; transform: translateY(40px); filter: blur(15px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        h2 { color: var(--gold); font-weight: 600; margin-bottom: 20px; letter-spacing: 1px; }
+
+        /* Input & Select Styling */
+        input, textarea, select {
+            width: 100%;
+            padding: 14px;
+            margin-top: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 14px;
+            outline: none;
+            appearance: none; /* Reset mặc định trình duyệt */
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23d4af37' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: calc(100% - 15px) center;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) sepia(1) saturate(5) hue-rotate(10deg); /* Chỉnh icon lịch sang màu vàng */
+            cursor: pointer;
+        }
+
+        button {
+            margin-top: 35px;
+            background: none;
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 12px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            transition: 0.4s;
+            cursor: pointer;
+        }
+
+        button:hover { background: var(--gold); color: #000; box-shadow: 0 0 25px rgba(212, 175, 55, 0.4); }
+
+        /* Rune Grid */
+        .rune-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 25px; }
+        .rune-btn {
+            font-size: 24px; padding: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .rune-btn:hover { background: var(--gold); color: #000; transform: scale(1.05); }
+
+        /* Hành trình text */
+        .fade-line { opacity: 0; margin-bottom: 20px; transition: 1.5s ease; transform: translateY(10px); }
+        .fade-line.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body>
+
+<div class="universe-bg"></div>
+
+<div class="container">
+    <!-- Bước 1 -->
+    <div class="screen active" id="s1">
+        <h2>Lữ Hành Bản Thể</h2>
+        <p>Xin hãy cho chúng mình biết tên gọi mang theo linh hồn bạn.</p>
+        <input type="text" id="pName" placeholder="Tên của bạn..." autocomplete="off">
+        <button onclick="next(2)">Bắt đầu</button>
+    </div>
+
+    <!-- Bước 2 -->
+    <div class="screen" id="s2">
+        <h2>Cổ Tự Runes</h2>
+        <p>Ký tự nào đang vẫy gọi bạn lúc này?</p>
+        <div class="rune-grid">
+            <div class="rune-btn" onclick="selRune(0)">ᚠ</div>
+            <div class="rune-btn" onclick="selRune(1)">ᚢ</div>
+            <div class="rune-btn" onclick="selRune(2)">ᚨ</div>
+            <div class="rune-btn" onclick="selRune(3)">ᚻ</div>
+            <div class="rune-btn" onclick="selRune(4)">ᚾ</div>
+            <div class="rune-btn" onclick="selRune(5)">ᛀ</div>
+            <div class="rune-btn" onclick="selRune(6)">ᛗ</div>
+            <div class="rune-btn" onclick="selRune(7)">ᛞ</div>
+            <div class="rune-btn" onclick="selRune(8)">ᛟ</div>
+        </div>
+    </div>
+
+    <!-- Bước 3 -->
+    <div class="screen" id="s3">
+        <h2 id="qText" style="font-size: 1.1rem; color: #fff;"></h2>
+        <p>Viết ra những rung động đầu tiên trong tâm trí bạn.</p>
+        <textarea id="pFeel" rows="4" placeholder="Cảm nhận của bạn..."></textarea>
+        <button onclick="runJourney()">Gửi đi</button>
+    </div>
+
+    <!-- Bước 4 -->
+    <div class="screen" id="s4">
+        <div id="journeyAnim">
+            <p class="fade-line">Cổ tự Runes, những lá bài Tarot hay các học thuyết Tâm lý học thực chất không trao cho bạn một đáp án định sẵn.</p>
+            <p class="fade-line" style="color: var(--gold); font-weight: 600;">Chúng trao cho bạn những câu hỏi đúng.</p>
+            <p class="fade-line">Trong từng hơi thở, linh hồn bạn vẫn luôn thực hiện cuộc hành trình bền bỉ: <strong>Tìm về bản thể.</strong></p>
+            <p class="fade-line">Chúng mình dành tặng bạn một buổi tham vấn riêng bản để tự tay định nghĩa chính mình.</p>
+        </div>
+        <button id="btnEnd" style="display:none;" onclick="next(5)">Tiếp nhận</button>
+    </div>
+
+    <!-- Bước 5: Form thông tin với bảng chọn -->
+    <div class="screen" id="s5">
+        <h2>Thông tin Bản thể</h2>
+        <form id="mainForm">
+            <input type="text" name="FullName" placeholder="Họ và Tên" required>
+            
+            <!-- Bảng chọn Ngày sinh -->
+            <input type="date" name="DOB" required title="Ngày tháng năm sinh">
+            
+            <input type="text" name="Address" placeholder="Nơi ở" required>
+            <input type="text" name="Job" placeholder="Công việc" required>
+            
+            <!-- Bảng chọn Giới tính -->
+            <select name="Gender" required>
+                <option value="" disabled selected>Chọn Giới tính</option>
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác / Bí mật</option>
+            </select>
+            
+            <input type="text" name="Contact" placeholder="Số điện thoại / Zalo" required>
+            <button type="submit" id="subBtn">Hoàn tất</button>
+        </form>
+    </div>
+
+    <!-- Bước 6 -->
+    <div class="screen" id="s6">
+        <h2 style="font-size: 2.5rem;">✧</h2>
+        <h2>Tri Ân</h2>
+        <p>Cảm ơn <span id="finalName" style="color: var(--gold);"></span>.</p>
+        <p>Thông tin của bạn đã được ghi lại. Chúng mình sẽ sớm kết nối để cùng bạn khai mở hành trình.</p>
+        <button onclick="location.reload()">Trở về</button>
+    </div>
+</div>
+
+<script>
+    const qs = [
+        "Nếu ngày mai bạn mất đi mọi thứ đang sở hữu, phẩm chất nào sẽ giúp bạn xây lại tất cả?",
+        "Bạn đang dẫn dắt sức mạnh của mình, hay để áp lực dẫn dắt bạn?",
+        "Bạn thường tìm câu trả lời từ bên ngoài hay lắng nghe trực giác?",
+        "Khi kế hoạch đổ vỡ, bạn xây lại cái cũ hay tạo ra điều mới từ mảnh vỡ?",
+        "Sự kiên nhẫn dạy bạn điều gì về sự khác biệt giữa điều bạn muốn và điều bạn cần?",
+        "Bạn đang tập trung vào kết quả hay đang tận hưởng quá trình?",
+        "Khi không còn các danh xưng xã hội, bạn định nghĩa mình là ai?",
+        "Bạn sẽ thay đổi thói quen tư duy nào ngay lúc này để cuộc sống sáng rõ hơn?",
+        "Giá trị phi vật chất nào bạn muốn để lại cho thế hệ sau?"
+    ];
+
+    let store = {};
+
+    function next(n) {
+        if(n === 2 && !document.getElementById('pName').value) return;
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById('s' + n).classList.add('active');
+    }
+
+    function selRune(i) {
+        store.q = qs[i];
+        document.getElementById('qText').innerText = qs[i];
+        next(3);
+    }
+
+    function runJourney() {
+        store.name = document.getElementById('pName').value;
+        store.feel = document.getElementById('pFeel').value;
+        next(4);
+        const lines = document.querySelectorAll('.fade-line');
+        lines.forEach((l, i) => {
+            setTimeout(() => {
+                l.classList.add('visible');
+                if(i === lines.length - 1) document.getElementById('btnEnd').style.display = 'inline-block';
+            }, (i + 1) * 2200);
+        });
+    }
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbxsNzglug_AnUJqHydRteyGgdCsv-Cn9ymME5YQ-LS9YvmXjJKr2NosMjklOj-NUDjHQw/exec';
+    document.getElementById('mainForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const b = document.getElementById('subBtn');
+        b.innerText = "Đang gửi..."; b.disabled = true;
+
+        const fData = new FormData(e.target);
+        fData.append('OriginalName', store.name);
+        fData.append('RuneQuestion', store.q);
+        fData.append('Feeling', store.feel);
+
+        fetch(scriptURL, { method: 'POST', body: fData})
+            .then(() => {
+                document.getElementById('finalName').innerText = store.name;
+                next(6);
+            })
+            .catch(() => {
+                next(6); // Vẫn qua trang cảm ơn nếu có lỗi nhẹ
+            });
+    });
+</script>
+</body>
+</html>
